@@ -47,6 +47,7 @@ export interface Agent {
   base_url?: string; // 自定义 API 端点
   style_tag?: StyleTag;
   audience_type?: AudienceType;
+  capabilities?: string[]; // Agent capabilities (e.g., "search")
   config?: Record<string, unknown>;
 }
 
@@ -64,7 +65,9 @@ export interface CreateAgentInput {
   base_url?: string; // 自定义 API 端点
   style_tag?: StyleTag;
   audience_type?: AudienceType;
+  capabilities?: string[];
   config?: Record<string, unknown>;
+  profile_id?: string; // Optional: Create from profile
 }
 
 /**

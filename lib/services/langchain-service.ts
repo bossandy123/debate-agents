@@ -136,7 +136,8 @@ class LangChainService {
     conDefinition: string,
     maxRounds: number,
     llmConfig: LLMConfig,
-    styleTag?: string
+    styleTag?: string,
+    capabilities?: string[]
   ): Promise<{ content: string; tokenCount: number }> {
     // 获取对话历史
     const history = await memoryService.getConversationHistory(debateId, roundNumber - 1);
@@ -158,6 +159,7 @@ class LangChainService {
         conversationHistory: history,
         llmConfig,
         styleTag,
+        capabilities,
       },
       {
         llmConfig,

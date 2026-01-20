@@ -17,8 +17,8 @@ export class AgentRepository {
     const agentId = input.id ?? generateAgentId();
 
     db.prepare(
-      `INSERT INTO agents (id, debate_id, role, stance, model_provider, model_name, api_key, base_url, style_tag, audience_type, config)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO agents (id, debate_id, role, stance, model_provider, model_name, api_key, base_url, style_tag, audience_type, capabilities, config)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .run(
         agentId,
@@ -31,6 +31,7 @@ export class AgentRepository {
         input.base_url ?? null,
         input.style_tag ?? null,
         input.audience_type ?? null,
+        input.capabilities ? JSON.stringify(input.capabilities) : null,
         input.config ? JSON.stringify(input.config) : null
       );
 
@@ -51,6 +52,10 @@ export class AgentRepository {
       if (row.config) {
         row.config = JSON.parse(row.config as unknown as string) as unknown as Agent["config"];
       }
+      // 解析 capabilities JSON
+      if (row.capabilities) {
+        row.capabilities = JSON.parse(row.capabilities as unknown as string) as string[];
+      }
     }
 
     return row ?? null;
@@ -68,6 +73,7 @@ export class AgentRepository {
     return rows.map((row) => ({
       ...row,
       config: row.config ? JSON.parse(row.config as unknown as string) : undefined,
+      capabilities: row.capabilities ? JSON.parse(row.capabilities as unknown as string) : undefined,
     }));
   }
 
@@ -112,6 +118,7 @@ export class AgentRepository {
     return rows.map((row) => ({
       ...row,
       config: row.config ? JSON.parse(row.config as unknown as string) : undefined,
+      capabilities: row.capabilities ? JSON.parse(row.capabilities as unknown as string) : undefined,
     }));
   }
 

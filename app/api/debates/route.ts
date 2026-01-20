@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { debateRepository } from "@/lib/repositories/debate.repository";
 import { agentRepository } from "@/lib/repositories/agent.repository";
+import { agentProfileRepository } from "@/lib/repositories/agent-profile.repository";
 import { generateAgentId } from "@/lib/models/agent";
 import type { CreateDebateInput } from "@/lib/models/debate";
 import { validateDebateInput } from "@/lib/models/debate";
@@ -52,18 +53,37 @@ export async function POST(request: NextRequest) {
 
     const createdAgents = [];
     for (const agentConfig of agents) {
+      let profileData: any = {};
+      
+      if (agentConfig.profile_id) {
+        const profile = agentProfileRepository.findById(agentConfig.profile_id);
+        if (profile) {
+          profileData = {
+            model_provider: profile.model_provider,
+            model_name: profile.model_name,
+            api_key: profile.api_key,
+            base_url: profile.base_url,
+            style_tag: profile.style_tag,
+            audience_type: profile.audience_type,
+            capabilities: profile.capabilities,
+            config: profile.config,
+          };
+        }
+      }
+
       const agentInput = {
         id: agentConfig.id || generateAgentId(),
         debate_id: debate.id,
         role: agentConfig.role,
         stance: agentConfig.stance,
-        model_provider: agentConfig.model_provider,
-        model_name: agentConfig.model_name,
-        api_key: agentConfig.api_key,
-        base_url: agentConfig.base_url,
-        style_tag: agentConfig.style_tag,
-        audience_type: agentConfig.audience_type,
-        config: agentConfig.config,
+        model_provider: agentConfig.model_provider || profileData.model_provider,
+        model_name: agentConfig.model_name || profileData.model_name,
+        api_key: agentConfig.api_key || profileData.api_key,
+        base_url: agentConfig.base_url || profileData.base_url,
+        style_tag: agentConfig.style_tag || profileData.style_tag,
+        audience_type: agentConfig.audience_type || profileData.audience_type,
+        capabilities: agentConfig.capabilities || profileData.capabilities,
+        config: agentConfig.config || profileData.config,
       };
 
       // 验证 Agent 配置

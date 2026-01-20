@@ -29,6 +29,26 @@ export function initSchema(db: Database.Database): void {
     );
   `);
 
+  // agent_profiles 表 - 可复用 Agent 配置
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS agent_profiles (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT,
+      role TEXT NOT NULL,
+      model_provider TEXT NOT NULL,
+      model_name TEXT NOT NULL,
+      api_key TEXT,
+      base_url TEXT,
+      style_tag TEXT,
+      audience_type TEXT,
+      capabilities TEXT,
+      config TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
   // agents 表 - 代理配置
   db.exec(`
     CREATE TABLE IF NOT EXISTS agents (
@@ -42,6 +62,7 @@ export function initSchema(db: Database.Database): void {
       base_url TEXT,
       style_tag TEXT,
       audience_type TEXT,
+      capabilities TEXT,
       config TEXT,
       FOREIGN KEY (debate_id) REFERENCES debates(id) ON DELETE CASCADE
     );
@@ -178,6 +199,7 @@ export function validateSchema(db: Database.Database): boolean {
     "scores",
     "votes",
     "audience_requests",
+    "agent_profiles",
   ];
 
   const existingTables = new Set(tables.map((t) => t.name));
@@ -211,6 +233,12 @@ function migrateAgentsTable(db: Database.Database): void {
     if (!columnNames.has("base_url")) {
       db.exec("ALTER TABLE agents ADD COLUMN base_url TEXT;");
       console.log("Added base_url column to agents table");
+    }
+
+    // 添加 capabilities 列
+    if (!columnNames.has("capabilities")) {
+      db.exec("ALTER TABLE agents ADD COLUMN capabilities TEXT;");
+      console.log("Added capabilities column to agents table");
     }
   } catch (error) {
     // 列可能已存在或其他错误，忽略
